@@ -15,9 +15,10 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 
 #[Fillable(['name', 'email', 'password', 'role'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'sync_token_hash'])]
 class User extends Authenticatable implements FilamentUser
 {
     /** @use HasFactory<UserFactory> */
@@ -66,6 +67,19 @@ class User extends Authenticatable implements FilamentUser
     public function hasActivePlan(): bool
     {
         return $this->subscription?->grantsAccess() ?? false;
+    }
+
+    /**
+     * A new grep_train sync code: the API address and a fresh token, joined by
+     * "|". Only the token's hash is kept, so the code is shown once; making a
+     * new one disconnects the old one.
+     */
+    public function newSyncCode(): string
+    {
+        $token = Str::random(40);
+        $this->forceFill(['sync_token_hash' => hash('sha256', $token)])->save();
+
+        return url('/api/grep-train/progress').'|'.$token;
     }
 
     public function enrollments(): HasMany
