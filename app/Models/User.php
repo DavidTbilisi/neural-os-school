@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -54,6 +55,17 @@ class User extends Authenticatable implements FilamentUser
     public function isStaff(): bool
     {
         return $this->role?->isStaff() ?? false;
+    }
+
+    public function subscription(): HasOne
+    {
+        return $this->hasOne(Subscription::class);
+    }
+
+    /** The paid plan is on (see Subscription::grantsAccess). */
+    public function hasActivePlan(): bool
+    {
+        return $this->subscription?->grantsAccess() ?? false;
     }
 
     public function enrollments(): HasMany

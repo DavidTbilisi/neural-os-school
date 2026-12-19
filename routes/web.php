@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\SketchpadController;
+use App\Http\Controllers\SubscriptionController;
 use App\Livewire\Courses;
 use App\Livewire\Gyms;
 use App\Livewire\Library;
@@ -42,5 +43,13 @@ Route::get('dashboard', [DashboardController::class, 'show'])
 Route::view('profile', 'profile')
     ->middleware(['auth'])
     ->name('profile');
+
+// The 25 GEL/month plan, paid through TBC Checkout.
+Route::middleware('auth')->group(function () {
+    Route::post('/subscribe', [SubscriptionController::class, 'subscribe'])->name('subscription.start');
+    Route::get('/subscribe/return', [SubscriptionController::class, 'returned'])->name('subscription.returned');
+    Route::post('/subscription/cancel', [SubscriptionController::class, 'cancel'])->name('subscription.cancel');
+});
+Route::post('/webhooks/tbc', [SubscriptionController::class, 'webhook'])->name('webhooks.tbc');
 
 require __DIR__.'/auth.php';

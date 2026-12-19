@@ -35,4 +35,13 @@ return [
         ],
     ],
 
+    // TBC Checkout for the 25 GEL/month plan (App\Services\TbcCheckout).
+    'tbc' => [
+        'base_url' => env('TBC_BASE_URL', 'https://api.tbcbank.ge'),
+        'api_key' => env('TBC_API_KEY'),
+        'client_id' => env('TBC_CLIENT_ID'),
+        'client_secret' => env('TBC_CLIENT_SECRET'),
+        'price' => env('PLAN_PRICE_GEL', '25.00'),
+    ],
+
 ];
